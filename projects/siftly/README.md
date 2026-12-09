@@ -14,6 +14,10 @@
 A modern, from-scratch successor to the ideas in [VisualSearch.js](https://github.com/documentcloud/visualsearch).
 Query strings use the same `key: "value"` format.
 
+![Siftly filtering an orders table: chips for status Shipped and amount over 1000, with a live event log](https://raw.githubusercontent.com/aliatwi1980/siftly/main/docs/screenshots/siftly-hero-light@2x.png)
+
+Source, issues and the demo app: [github.com/aliatwi1980/siftly](https://github.com/aliatwi1980/siftly).
+
 ---
 
 ## Install
