@@ -7,12 +7,12 @@
   "author": "Ali Atwi",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aliatwi/siftly.git",
+    "url": "git+https://github.com/aliatwi1980/siftly.git",
     "directory": "projects/siftly"
   },
-  "homepage": "https://github.com/aliatwi/siftly#readme",
+  "homepage": "https://github.com/aliatwi1980/siftly#readme",
   "bugs": {
-    "url": "https://github.com/aliatwi/siftly/issues"
+    "url": "https://github.com/aliatwi1980/siftly/issues"
   },
   "peerDependencies": {
     "@angular/common": "^22.0.0",
