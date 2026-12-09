@@ -1,0 +1,38 @@
+:root {
+  --page: #f2f5f7;
+  --panel: #ffffff;
+  --ink: #1b2733;
+  --muted: #5d6b7a;
+  --line: #d3dae2;
+  --soft: #e8edf1;
+  --accent: #0e7c86;
+  --code-bg: #17212b;
+  --code-fg: #d7e2ec;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --page: #0f171f;
+  --panel: #17212b;
+  --ink: #e6edf3;
+  --muted: #93a3b4;
+  --line: #2a3846;
+  --soft: #1d2935;
+  --accent: #3fb8c2;
+  --code-bg: #0b1218;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

@@ -1,0 +1,26 @@
+{
+  "name": "siftly",
+  "version": "0.1.0",
+  "description": "Faceted search box for Angular: build filters as chips (field: value) with full keyboard support. A modern, dependency-free successor to VisualSearch.js.",
+  "keywords": ["angular", "search", "filter", "facets", "chips", "query-builder", "visualsearch", "autocomplete", "tokens"],
+  "license": "MIT",
+  "author": "Ali Atwi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aliatwi/siftly.git",
+    "directory": "projects/siftly"
+  },
+  "homepage": "https://github.com/aliatwi/siftly#readme",
+  "bugs": {
+    "url": "https://github.com/aliatwi/siftly/issues"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  }
+}

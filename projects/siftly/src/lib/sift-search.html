@@ -1,0 +1,192 @@
+<div class="sift-box" (mousedown)="onBoxMouseDown($event)">
+  <span class="sift-prefix" aria-hidden="true">
+    @if (prefixTpl(); as p) {
+      <ng-container [ngTemplateOutlet]="p.template" />
+    } @else {
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M3 5h14M5.5 10h9M8 15h4" />
+      </svg>
+    }
+  </span>
+
+  <div class="sift-tokens" role="list" [attr.aria-label]="ariaLabel()" (keydown)="onChipKeydown($event)">
+    @for (token of tokens(); track token.id; let i = $index) {
+      <div
+        role="listitem"
+        class="sift-chip"
+        tabindex="-1"
+        [class.is-selected]="selected().has(token.id)"
+        [class.is-editing]="editing()?.id === token.id"
+        [class.is-text]="token.facet === remainderKey()"
+        [class.is-custom]="!!tokenTpl()"
+        [attr.data-token-id]="token.id"
+        [attr.aria-label]="facetLabel(token.facet) + ' ' + token.value"
+        [style.order]="i * 2"
+        [style.--sift-facet]="facetColor(token.facet)"
+        (click)="onChipClick($event, token)"
+        (dblclick)="editToken(i)"
+      >
+        @if (tokenTpl(); as t) {
+          <ng-container [ngTemplateOutlet]="t.template" [ngTemplateOutletContext]="tokenContext(token, i)" />
+        } @else {
+          @if (token.facet !== remainderKey()) {
+            <span class="sift-chip__key">{{ facetLabel(token.facet) }}</span>
+          }
+          <span class="sift-chip__value">{{ token.value }}</span>
+          @if (!locked()) {
+            <button
+              type="button"
+              class="sift-chip__remove"
+              tabindex="-1"
+              [attr.aria-label]="L().remove + ': ' + facetLabel(token.facet) + ' ' + token.value"
+              (mousedown)="$event.preventDefault()"
+              (click)="$event.stopPropagation(); removeToken(token.id)"
+            >
+              <svg viewBox="0 0 12 12" width="10" height="10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6" /></svg>
+            </button>
+          }
+        }
+      </div>
+    }
+
+    <div class="sift-editor" role="listitem" [style.order]="inputIndex() * 2 - 1">
+      @if (draftFacet(); as f) {
+        <span class="sift-draft" [style.--sift-facet]="facetColor(f.key)">{{ f.label ?? f.key }}</span>
+      }
+      <input
+        class="sift-input"
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-autocomplete="list"
+        [attr.aria-label]="draftFacet() ? (draftFacet()!.label ?? draftFacet()!.key) + ' value' : ariaLabel()"
+        [attr.aria-expanded]="panelVisible()"
+        [attr.aria-controls]="listId"
+        [attr.aria-activedescendant]="panelVisible() && rows().length ? optId(active()) : null"
+        [attr.aria-invalid]="!!error()"
+        [placeholder]="currentPlaceholder()"
+        [disabled]="disabled()"
+        [readOnly]="readOnly()"
+        [value]="text()"
+        (input)="onInput($any($event.target).value)"
+        (keydown)="onInputKeydown($event)"
+      />
+    </div>
+  </div>
+
+  @if (suffixTpl(); as s) {
+    <span class="sift-suffix"><ng-container [ngTemplateOutlet]="s.template" /></span>
+  }
+
+  @if ((tokens().length || text()) && !locked()) {
+    <button type="button" class="sift-clear" [attr.aria-label]="L().clear" [title]="L().clear" (mousedown)="$event.preventDefault()" (click)="userClear()">
+      <svg viewBox="0 0 16 16" width="14" height="14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+    </button>
+  }
+</div>
+
+@if (panelVisible()) {
+  <div class="sift-panel" (mousedown)="onPanelMouseDown($event)">
+    @if (draftFacet(); as f) {
+      <div class="sift-panel__head">
+        <span class="sift-panel__swatch" [style.--sift-facet]="facetColor(f.key)"></span>
+        {{ f.label ?? f.key }}
+        @if (f.description) {
+          <span class="sift-panel__desc">{{ f.description }}</span>
+        }
+      </div>
+      @if (f.type === 'date') {
+        <label class="sift-date">
+          <span>Pick a date</span>
+          <input type="date" (change)="commitValue($any($event.target).value)" />
+        </label>
+      }
+    } @else if (rows().length) {
+      <div class="sift-panel__head">{{ L().facetsHeading }}</div>
+    }
+
+    @if (rows().length) {
+      <ul class="sift-list" role="listbox" [id]="listId" [attr.aria-label]="draftFacet() ? L().valuesHeading : L().facetsHeading">
+        @for (row of rows(); track rowKey(row, i); let i = $index) {
+          @if (row.group && row.group !== rows()[i - 1]?.group) {
+            <li class="sift-group" role="presentation">{{ row.group }}</li>
+          }
+          <li
+            role="option"
+            class="sift-option"
+            [id]="optId(i)"
+            [class.is-active]="i === active()"
+            [class.is-text]="row.kind === 'text'"
+            [attr.aria-selected]="i === active()"
+            (mouseenter)="active.set(i)"
+            (click)="pickRow(row)"
+          >
+            @if (optionTpl(); as t) {
+              <ng-container [ngTemplateOutlet]="t.template" [ngTemplateOutletContext]="optionContext(row, i)" />
+            } @else {
+              @switch (row.kind) {
+                @case ('facet') {
+                  <span class="sift-option__swatch" [style.--sift-facet]="facetColor(row.facet.key)"></span>
+                  <span class="sift-option__main">
+                    <span class="sift-option__label">
+                      @for (p of highlight(row.label); track $index) {<span [class.sift-hit]="p.m">{{ p.t }}</span>}
+                    </span>
+                    @if (row.facet.description) {
+                      <span class="sift-option__desc">{{ row.facet.description }}</span>
+                    }
+                  </span>
+                  <span class="sift-option__hint">{{ row.facet.type ?? 'text' }}</span>
+                }
+                @case ('value') {
+                  <span class="sift-option__main">
+                    <span class="sift-option__label">
+                      @for (p of highlight(row.label); track $index) {<span [class.sift-hit]="p.m">{{ p.t }}</span>}
+                    </span>
+                  </span>
+                  @if (row.option.hint) {
+                    <span class="sift-option__hint">{{ row.option.hint }}</span>
+                  }
+                }
+                @case ('text') {
+                  <span class="sift-option__main">
+                    <span class="sift-option__label">
+                      @if (draftFacet()) { Use “{{ row.value }}” } @else { {{ L().freeText }} “{{ row.value }}” }
+                    </span>
+                  </span>
+                  <kbd class="sift-kbd">Enter</kbd>
+                }
+              }
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    @if (loading()) {
+      <p class="sift-note">{{ L().loading }}</p>
+    } @else if (!rows().length && !error()) {
+      @if (emptyTpl(); as t) {
+        <ng-container [ngTemplateOutlet]="t.template" [ngTemplateOutletContext]="{ $implicit: text(), kind: draftFacet() ? 'value' : 'facet' }" />
+      } @else if (draftFacet()?.type !== 'date') {
+        <p class="sift-note">{{ draftFacet() ? L().noValues : L().noFacets }}</p>
+      }
+    }
+
+    @if (error(); as message) {
+      <p class="sift-error" role="alert">{{ message }}</p>
+    }
+
+    @if (showHints()) {
+      <div class="sift-hints" aria-hidden="true">
+        <span><kbd class="sift-kbd">↑</kbd><kbd class="sift-kbd">↓</kbd> move</span>
+        <span><kbd class="sift-kbd">Enter</kbd> pick</span>
+        <span><kbd class="sift-kbd">field:</kbd> shortcut</span>
+        <span><kbd class="sift-kbd">Esc</kbd> close</span>
+      </div>
+    }
+  </div>
+}
+
+<div class="sift-sr" aria-live="polite">{{ announcement() }}</div>

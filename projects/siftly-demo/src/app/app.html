@@ -1,0 +1,199 @@
+<header class="top">
+  <a class="brand" href="#demo" aria-label="Siftly home">
+    <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+      <rect x="3" y="6" width="22" height="3.4" rx="1.7" />
+      <rect x="7" y="12.3" width="14" height="3.4" rx="1.7" />
+      <rect x="11" y="18.6" width="6" height="3.4" rx="1.7" />
+    </svg>
+    siftly
+  </a>
+  <nav aria-label="Sections">
+    <a href="#demo">Demo</a>
+    <a href="#examples">Examples</a>
+    <a href="#api">API</a>
+    <a href="#keyboard">Keyboard</a>
+  </nav>
+  <button type="button" class="theme-btn" (click)="toggleTheme()" [attr.aria-label]="'Switch to ' + (theme() === 'light' ? 'dark' : 'light') + ' theme'">
+    {{ theme() === 'light' ? 'Dark' : 'Light' }} mode
+  </button>
+</header>
+
+<main>
+  <section class="hero" id="demo">
+    <div class="hero__intro">
+      <h1>Search that reads like a sentence.</h1>
+      <p class="lead">
+        Siftly is a faceted search box for Angular. Users build filters as chips, such as
+        <em>status: Shipped</em> or <em>amount: &gt;1000</em>, by typing, clicking or using only the keyboard.
+        One standalone component with no runtime dependencies.
+      </p>
+      <div class="install">
+        <code>npm install siftly</code>
+        <button type="button" (click)="copyInstall()">{{ copied() ? 'Copied' : 'Copy' }}</button>
+      </div>
+    </div>
+
+    <div class="bench">
+      <div class="bench__main">
+        <sift-search
+          size="lg"
+          [facets]="facets"
+          [theme]="theme()"
+          [(tokens)]="tokens"
+          placeholder="Filter 64 orders: try customer: or amount:"
+          (search)="record('search', { trigger: $event.trigger, query: $event.query })"
+          (tokenAdd)="record('tokenAdd', $event.token.facet + ': ' + $event.token.value)"
+          (tokenRemove)="record('tokenRemove', $event.token.facet + ': ' + $event.token.value)"
+          (tokenUpdate)="record('tokenUpdate', $event.previous.value + ' → ' + $event.token.value)"
+          (cleared)="record('cleared', $event.length + ' chip(s)')"
+          (facetSelect)="record('facetSelect', $event.key)"
+          (invalid)="record('invalid', $event.message)"
+          (focused)="record('focused')"
+          (blurred)="record('blurred')"
+        />
+
+        <div class="summary" aria-live="polite">
+          <strong>{{ results().length }}</strong>&nbsp;of {{ total }} orders
+          <code class="summary__q" title="Serialized query">{{ query() || 'no filters' }}</code>
+        </div>
+
+        <div class="table-wrap" tabindex="0" aria-label="Matching orders">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Status</th>
+                <th scope="col">Priority</th>
+                <th scope="col">Region</th>
+                <th scope="col">Owner</th>
+                <th scope="col">Created</th>
+                <th scope="col" class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (o of results(); track o.id) {
+                <tr>
+                  <td class="mono">{{ o.id }}</td>
+                  <td>{{ o.customer }}</td>
+                  <td><span [class]="statusClass(o.status)">{{ o.status }}</span></td>
+                  <td>{{ o.priority }}</td>
+                  <td>{{ o.region }}</td>
+                  <td>{{ o.owner }}</td>
+                  <td class="mono">{{ o.created }}</td>
+                  <td class="num mono">{{ o.amount | number }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8" class="empty">No orders match these filters. Remove a chip or press Backspace to step back.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="log" aria-label="Event log">
+        <div class="log__head">
+          <h2>Events</h2>
+          <button type="button" (click)="log.set([])" [disabled]="!log().length">Clear</button>
+        </div>
+        <ol class="log__list">
+          @for (e of log(); track e.n) {
+            <li>
+              <span class="log__time">{{ e.time }}</span>
+              <span class="log__name" [attr.data-name]="e.name">({{ e.name }})</span>
+              @if (e.detail) {
+                <span class="log__detail">{{ e.detail }}</span>
+              }
+            </li>
+          } @empty {
+            <li class="log__empty">Interact with the search box. Every output it emits shows up here.</li>
+          }
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <section class="examples" id="examples" aria-labelledby="ex-title">
+    <h2 id="ex-title">Examples</h2>
+    <div class="examples__grid">
+      <nav class="ex-nav" aria-label="Examples">
+        @for (ex of examples; track ex.id) {
+          <button type="button" [class.is-on]="ex === current()" [attr.aria-current]="ex === current()" (click)="current.set(ex)">
+            {{ ex.title }}
+          </button>
+        }
+      </nav>
+      <article class="ex">
+        <h3>{{ current().title }}</h3>
+        <p class="ex__blurb">{{ current().blurb }}</p>
+        <div class="ex__live">
+          <ng-container *ngComponentOutlet="current().component" />
+        </div>
+        <pre class="code"><code>{{ current().code }}</code></pre>
+      </article>
+    </div>
+  </section>
+
+  <section class="ref" id="api" aria-labelledby="api-title">
+    <h2 id="api-title">API reference</h2>
+    <div class="ref__cols">
+      <div>
+        <h3>Inputs</h3>
+        <dl class="defs">
+          <dt>facets</dt><dd>Fields users can filter on: key, label, type, values, group, color, max, validate.</dd>
+          <dt>[(tokens)]</dt><dd>The chips, two-way bindable.</dd>
+          <dt>query</dt><dd>Set the chips from a query string.</dd>
+          <dt>autosearch</dt><dd>Emit search after every change. Default true.</dd>
+          <dt>allowFreeText</dt><dd>Allow text not tied to a field. Default true.</dd>
+          <dt>allowUnknownFacets</dt><dd>Accept any key typed as key:value.</dd>
+          <dt>allowDuplicates, maxTokens</dt><dd>Limit what can be added.</dd>
+          <dt>beforeAdd, beforeRemove, beforeClear</dt><dd>Sync or async guards; return false to cancel.</dd>
+          <dt>readOnly, disabled</dt><dd>Lock the box.</dd>
+          <dt>size, theme</dt><dd>sm, md, lg; light, dark, auto.</dd>
+          <dt>valueFormat</dt><dd>What forms bind to: tokens or query.</dd>
+          <dt>matcher, debounce, labels</dt><dd>Matching, async timing and every visible string.</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Outputs</h3>
+        <dl class="defs">
+          <dt>(search)</dt><dd>query, tokens, text and trigger. Run your search here.</dd>
+          <dt>(tokenAdd), (tokenRemove)</dt><dd>The chip, its index and the new list.</dd>
+          <dt>(tokenUpdate)</dt><dd>A chip was edited; includes the previous value.</dd>
+          <dt>(cleared)</dt><dd>Everything was removed.</dd>
+          <dt>(facetSelect)</dt><dd>A field was picked; the user is typing its value.</dd>
+          <dt>(invalid)</dt><dd>A value failed type checks or validate.</dd>
+          <dt>(queryChange), (textChange)</dt><dd>Serialized query and raw input text.</dd>
+          <dt>(focused), (blurred), (panelOpen)</dt><dd>Focus and dropdown state.</dd>
+        </dl>
+        <h3>Templates</h3>
+        <dl class="defs">
+          <dt>siftToken, siftOption</dt><dd>Your own chip and dropdown row.</dd>
+          <dt>siftPrefix, siftSuffix, siftEmpty</dt><dd>Icon slot, extra buttons, empty message.</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="ref" id="keyboard" aria-labelledby="kb-title">
+    <h2 id="kb-title">Keyboard</h2>
+    <dl class="keys">
+      <dt><kbd>field</kbd><kbd>:</kbd></dt><dd>Start a chip for that field</dd>
+      <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Move through suggestions</dd>
+      <dt><kbd>Enter</kbd></dt><dd>Pick a suggestion, commit a value, or search</dd>
+      <dt><kbd>Tab</kbd></dt><dd>Commit what you typed and keep going</dd>
+      <dt><kbd>Backspace</kbd></dt><dd>At the start: select the previous chip; again: remove it</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move between chips</dd>
+      <dt><kbd>Enter</kbd> or <kbd>F2</kbd> on a chip</dt><dd>Edit it in place</dd>
+      <dt><kbd>Ctrl</kbd> <kbd>A</kbd></dt><dd>Select all chips; Delete then clears them</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close the list, then cancel the chip being edited</dd>
+    </dl>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Siftly 0.1 is free and open source under the MIT licence. Built and tested with Angular 22. Missing a feature? Open an issue or a discussion.</p>
+  <p>Inspired by VisualSearch.js by DocumentCloud (MIT); rewritten from scratch.</p>
+</footer>
