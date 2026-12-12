@@ -1,4 +1,4 @@
-import { type SiftFacet, type SiftToken, matchesNumber } from 'siftly';
+import { type SiftFacet, type SiftToken, matchesNumber } from 'siftly-search';
 
 /** Sample data for the demo only. */
 export interface Order {

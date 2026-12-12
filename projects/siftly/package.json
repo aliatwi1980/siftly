@@ -1,5 +1,5 @@
 {
-  "name": "siftly",
+  "name": "siftly-search",
   "version": "0.1.0",
   "description": "Faceted search box for Angular: build filters as chips (field: value) with full keyboard support. A modern, dependency-free successor to VisualSearch.js.",
   "keywords": ["angular", "search", "filter", "facets", "chips", "query-builder", "visualsearch", "autocomplete", "tokens"],

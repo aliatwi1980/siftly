@@ -2,7 +2,7 @@ import { Component, type Type, computed, signal } from '@angular/core';
 import { JsonPipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { delay, of, tap } from 'rxjs';
-import { SIFTLY, type SiftFacet, type SiftToken, parseQuery } from 'siftly';
+import { SIFTLY, type SiftFacet, type SiftToken, parseQuery } from 'siftly-search';
 
 /** Page-wide theme, shared by the demo shell and every example. */
 export const demoTheme = signal<'light' | 'dark'>('light');
@@ -28,7 +28,7 @@ export class BasicExample {
   ];
 }
 
-const BASIC_CODE = `import { SIFTLY, SiftFacet, SiftSearchEvent } from 'siftly';
+const BASIC_CODE = `import { SIFTLY, SiftFacet, SiftSearchEvent } from 'siftly-search';
 
 @Component({
   imports: [SIFTLY],
@@ -400,7 +400,7 @@ s.getFilters();                   // { env: ['production'], level: ['error'], te
 s.runSearch();                    // emits (search) with trigger 'api'
 
 // Without the component (server, worker, URL sync):
-import { parseQuery, serializeQuery, groupTokens } from 'siftly';`;
+import { parseQuery, serializeQuery, groupTokens } from 'siftly-search';`;
 
 export interface DemoExample {
   id: string;

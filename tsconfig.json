@@ -12,7 +12,7 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "paths": {
-      "siftly": ["./projects/siftly/src/public-api.ts"]
+      "siftly-search": ["./projects/siftly/src/public-api.ts"]
     },
     "target": "ES2022",
     "module": "preserve"

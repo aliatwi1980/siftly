@@ -1,6 +1,6 @@
 import { Component, afterNextRender, computed, effect, signal, viewChild } from '@angular/core';
 import { DecimalPipe, NgComponentOutlet } from '@angular/common';
-import { SIFTLY, SiftSearch, type SiftToken, parseQuery, serializeQuery } from 'siftly';
+import { SIFTLY, SiftSearch, type SiftToken, parseQuery, serializeQuery } from 'siftly-search';
 import { ORDERS, ORDER_FACETS, filterOrders } from './data';
 import { EXAMPLES, demoTheme } from './examples';
 
@@ -66,7 +66,7 @@ export class App {
   }
 
   protected copyInstall(): void {
-    void navigator.clipboard?.writeText('npm install siftly').then(() => {
+    void navigator.clipboard?.writeText('npm install siftly-search').then(() => {
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 1600);
     });

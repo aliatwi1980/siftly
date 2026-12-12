@@ -23,7 +23,7 @@ Source, issues and the demo app: [github.com/aliatwi1980/siftly](https://github.
 ## Install
 
 ```bash
-npm install siftly
+npm install siftly-search
 ```
 
 Peer dependencies: `@angular/core`, `@angular/common` and `@angular/forms` `^22.0.0`.
@@ -33,7 +33,7 @@ Built and tested with Angular 22.
 
 ```ts
 import { Component } from '@angular/core';
-import { SIFTLY, SiftFacet, SiftSearchEvent } from 'siftly';
+import { SIFTLY, SiftFacet, SiftSearchEvent } from 'siftly-search';
 
 @Component({
   selector: 'app-orders',
@@ -193,7 +193,7 @@ Tokens: `--sift-font`, `--sift-font-size`, `--sift-height`, `--sift-radius`, `--
 ## Query helpers (no Angular needed)
 
 ```ts
-import { parseQuery, serializeQuery, groupTokens, parseNumberValue, matchesNumber } from 'siftly';
+import { parseQuery, serializeQuery, groupTokens, parseNumberValue, matchesNumber } from 'siftly-search';
 
 const tokens = parseQuery('status: "On hold" amount: 10..20 urgent', { facets });
 serializeQuery(tokens, { facets });   // round-trips
